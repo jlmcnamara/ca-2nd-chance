@@ -1925,31 +1925,31 @@
         }
 
         return `
-          <div class="swipe-container" data-id="${code.id}" data-status="${code.status}">
+          <div class="swipe-container" data-id="${esc(code.id)}" data-status="${esc(code.status)}">
             ${code.status === 'pending' ? '<div class="swipe-actions left">✓ Entered</div>' : ''}
             <div class="swipe-actions right">🗑️ Delete</div>
             <div class="code-card">
               <div class="code-card-header">
                 <div class="code-type">
-                  <span class="code-type-badge ${code.type}">${getTypeLabel(code.type)}</span>
+                  <span class="code-type-badge ${esc(code.type)}">${esc(getTypeLabel(code.type))}</span>
                 </div>
-                <span class="code-status ${code.status}">${code.status}</span>
+                <span class="code-status ${esc(code.status)}">${esc(code.status)}</span>
               </div>
-              <div class="code-value">${code.code}</div>
+              <div class="code-value">${esc(code.code)}</div>
               <div class="code-meta">
                 <span class="code-date">📅 Added ${addedDate}</span>
                 <span class="code-expiry ${expiringSoon ? 'soon' : ''}">${code.status !== 'entered' ? '⏳ ' + expiryText : ''}</span>
               </div>
               <div class="code-actions">
-                <button class="code-action-btn copy" onclick="copyCode('${code.code}')">
+                <button class="code-action-btn copy" data-code="${esc(code.code)}" onclick="copyCode(this.dataset.code)">
                   📋 Copy
                 </button>
                 ${code.status === 'pending' ? `
-                  <button class="code-action-btn mark" onclick="markAsEntered('${code.id}')">
+                  <button class="code-action-btn mark" data-id="${esc(code.id)}" onclick="markAsEntered(this.dataset.id)">
                     ✓ Mark Entered
                   </button>
                 ` : ''}
-                <button class="code-action-btn delete" onclick="deleteCode('${code.id}')">
+                <button class="code-action-btn delete" data-id="${esc(code.id)}" onclick="deleteCode(this.dataset.id)">
                   🗑️
                 </button>
               </div>
@@ -1960,6 +1960,15 @@
 
       // Initialize swipe handlers for new cards
       initSwipeHandlers();
+    }
+
+    // Escape text before it goes into HTML (element text or a quoted attribute).
+    // Every value that came from the user, a CSV import or localStorage must pass
+    // through this before it is placed in an innerHTML template.
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"'`]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+      })[ch]);
     }
 
     function getTypeLabel(type) {
